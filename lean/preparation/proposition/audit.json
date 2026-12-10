@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The endpoint m = 1 is the two-site instance of Eq. (6). The empty ring is excluded, and m is strictly below 2m throughout the stated domain.",
+      "clause": "positive-even-ring",
+      "conclusion": "This clause supplies the universal size domain for both the nonzero block Bloch vector and the strict comparison in wishpool_target_prop.",
+      "definitions": "HKNNConfiguration m is a Boolean word indexed by Fin (2 * m). In the paper the sites are numbered 1 to N, so site i in Lean is site i + 1 in the paper.",
+      "dependencies": "The size and site set use natural numbers and the finite index type Fin. The statement does not require an assumed spectrum or any coupling values.",
+      "hypotheses": "The size hypothesis is only 1 ≤ m. The periodic ring structure is specified by hknnShift using site arithmetic modulo 2m.",
+      "nonvacuity": "The domain includes m = 1, and the middle momentum index m is a valid element of Fin (2 * m) for each allowed size.",
+      "quantifiers": "The target quantifies over every natural m with 1 ≤ m. Writing N = 2m enumerates exactly the positive even ring sizes in the source conjecture.",
+      "scope_and_credit": "Li and Wu state the arbitrary-even-N conjecture in Section I and after Eq. (47). Their six- and eight-site calculations are instances of that domain.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 1 there is one pair and the vector is the ordered singlet. For any size, a configuration with other than m down spins has zero coefficient, since a nonzero pair factor uses one down spin.",
+      "clause": "ordered-singlet-pairing-sum",
+      "conclusion": "Multiplying the singlet coefficients within each pairing and adding over pairings gives the coordinates of the Eq. (6) vector in complex Euclidean space.",
+      "definitions": "A fixed-point-free involution encodes one unordered pair partition. The filter i < p i selects its smaller endpoint. The ordered spin coefficients are +1 for up-down, −1 for down-up and zero for parallel spins.",
+      "dependencies": "The definition uses finite products and sums, an integer-to-complex cast, and the EuclideanSpace coordinate identification WithLp.toLp. The singlet orientation is given in Section II.B, p. 3.",
+      "hypotheses": "Pairings require involutivity and no fixed points. The spin convention is false for up and true for down, and each pairing enters the sum with coefficient one.",
+      "nonvacuity": "The single-pair vector has a nonzero coordinate. At every admissible size the block config has a nonzero coordinate from the same-sign compatible pair products, as used in the fixed theorem.",
+      "quantifiers": "The construction applies at each admissible size and evaluates each Boolean configuration by summing over all pair partitions of its sites.",
+      "scope_and_credit": "The pair-partition sum is the unnormalized HKNN vector quoted by Li and Wu in Eq. (6), p. 4, with credit there to Hamada, Kane, Nakagawa and Natsume.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a shorter orbit, that factor vanishes at incompatible momenta and is N/d at compatible momenta. Eqs. (7) and (8) exhibit shorter orbits with lengths three and two, respectively.",
+      "clause": "translation-and-bloch-sum",
+      "conclusion": "The full-period sum has the paper’s positive phase in the summand and translation eigenvalue exp(−2π i t/N). If the orbit has period d, the full sum equals the d-term orbit sum times a geometric factor.",
+      "definitions": "The predecessor in hknnShift moves each spin one site forward. The basis ket is the EuclideanSpace.single coordinate vector and hknnPhase is exp(2π i t j/N).",
+      "dependencies": "This clause uses the modular shift, its natural-number iterates, the complex exponential, and the Euclidean basis. The extra phase and normalization in the paper preserve the same ray.",
+      "hypotheses": "Periodic indexing and 1 ≤ m make N positive. The Bloch sum is defined for every configuration and momentum index, and the comparison later requires its nonvanishing.",
+      "nonvacuity": "An all-up configuration at t = 0 gives N times a single basis vector and is a nonzero competitor. The fixed result also establishes nonvanishing of the block sum at t = m.",
+      "quantifiers": "Each Boolean configuration and each t in Fin (2 * m) have a Bloch sum with one term for every j in Fin (2 * m).",
+      "scope_and_credit": "Section II.A gives the translation convention. Section III.A, p. 4, Eqs. (7)–(8), gives the orbit-sum phase, normalization, and compatible-momentum examples.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero Bloch sum is excluded by the comparison premise. Nonzero shorter-orbit sums remain eligible, and may have zero weight when their overlap vanishes.",
+      "clause": "normalized-squared-overlap",
+      "conclusion": "Normalizing the two vectors separately gives exactly the paper’s squared-overlap weight. Rescaling either vector by a nonzero complex scalar leaves this quotient invariant.",
+      "definitions": "The weight is the squared complex inner-product modulus divided by the squared Hilbert norms of both vectors. The Lean definition has a real result.",
+      "dependencies": "The quotient uses the complex Euclidean inner product and norm. Equality of the fixed upstream and frozen weights is the role of hknnWeight_eq in the cited solution.",
+      "hypotheses": "The target assumes each competitor sum is nonzero and requires nonvanishing of the reference sum. The Eq. (6) vector is itself nonzero, as recorded by the fixed result.",
+      "nonvacuity": "The upstream proof establishes nonvanishing of the HKNN vector and of the reference Bloch sum. Each denominator for a comparison required by the target is therefore positive.",
+      "quantifiers": "For every configuration and momentum with a nonzero Bloch sum the target compares the weight relative to the same HKNN vector at that size.",
+      "scope_and_credit": "Section IV.B, p. 11, defines weights of normalized Bloch states as squared overlaps. Section IV.C, p. 12, uses these component weights in the conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The exception includes the block itself through the zeroth iterate and contains all cyclic translates at the same momentum. A translate in a different momentum remains subject to the comparison when nonzero.",
+      "clause": "block-attainment-and-strict-comparison",
+      "conclusion": "The block sum is nonzero and every eligible rival outside the exception has strictly smaller weight. Translating the block at that momentum changes its Bloch vector by a unit scalar, yielding the same weight and hence the source maximum.",
+      "definitions": "The block is true exactly at sites 0 through m−1. Its momentum index is m, giving π ≡ −π modulo 2π. A cyclic translate in the exception is an iterate of hknnShift.",
+      "dependencies": "The target uses the frozen shift, block, Bloch and weight definitions. Upstream claim lines 29–34 has the same quantifiers, nonzero requirement, exception and inequality, and result supplies its proof.",
+      "hypotheses": "The rival Bloch sum must be nonzero. The strict implication applies outside the conjunction of being a block translate and having t.val = m.",
+      "nonvacuity": "The first conjunct directly guarantees that the proposed maximizer exists as a ray. At m = 1 the block Bloch sum at the middle momentum is the difference of two distinct basis kets.",
+      "quantifiers": "For each positive m, the target asserts existence of the specified nonzero block sum and then quantifies over every configuration σ and every momentum t.",
+      "scope_and_credit": "Li and Wu conjecture attainment of the maximum in Section IV.C. The strict comparison up to translated representatives is the explicitly stated strengthening proved by TrureTuring at the cited revision.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A periodic configuration with orbit length strictly less than N remains included when its Fourier projection is nonzero. Its incompatible momenta give a zero vector handled by the premise.",
+      "clause": "periodic-domain-and-competitors",
+      "conclusion": "Every admissible nonzero Bloch ray is compared under the stated exception. Other magnetization sectors yield zero overlap because the vector lies in the half-down sector by Eq. (6).",
+      "definitions": "The nonzero filter refers to hknnBloch m σ t. Periodicity is modulo 2m, and the fixed reference vector is the ordered singlet-product sum hknnVector m.",
+      "dependencies": "The assumption paragraph uses the same hknnShift, hknnBloch and hknnVector definitions as the earlier clauses. Eq. (6) and the orbit examples supply the mathematical correspondence.",
+      "hypotheses": "No magnetization sector, full orbit length, or additional coupling assumption is imposed on a competitor. The positive size hypothesis makes the periodic site set nonempty.",
+      "nonvacuity": "The fully polarized configuration at zero momentum gives a nonzero one-element orbit for every positive size. The nonzero requirement therefore leaves actual competitors in the domain.",
+      "quantifiers": "The assumptions keep every Boolean spin configuration and every momentum index available, including all configurations with shorter translation period.",
+      "scope_and_credit": "This explicit scope includes Li and Wu’s zero-magnetization comparison. The extra sectors are covered by the frozen TrureTuring strengthening for the Eq. (6) vector.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a25f7489d424fda75dbd11ef3230c35a2dc730422f6ee8731be0f4c3d0080a42",
+  "repository": "lean4human/L4H-20261210-062229-82EE-LiWuHKNNBlockBlochLargestWeight",
+  "reviewer_operation": "site-review-3vX6tQhAj-u5d-SQxULr3Joc7nThQtJPp_6r67FOYnA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The audit covers the positive even size, the full Eq. (6) pairing vector, the translation and momentum convention, the normalized weight, the reference block and its nonvanishing, and the full rival comparison with the same-ray exception. Section I, the paragraph after Eq. (47), and Section V state the same conjecture. At each admissible size the paper’s normalized orbit representatives are compared by the target, since the full-period sum gives the same rays after nonzero filtering and phase factors cancel in the weight. The frozen text explicitly presents the stronger strict conclusion and the fixed TrureTuring result supplies that strengthening.",
+  "source_digest": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7",
+  "target_id": "proposition"
+}
