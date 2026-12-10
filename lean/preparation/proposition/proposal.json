@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N=2m$ with $m\\ge 1$ and label the sites of a spin-$1/2$ ring by $0,\\dots,N-1$.",
+      "id": "positive-even-ring",
+      "lean_fragment": "∀ (m : ℕ) (hm : 1 ≤ m),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\Psi_N$ be the Hamada–Kane–Nakagawa–Natsume (HKNN) vector of Eq. (6). For every partition of the sites into pairs, form the tensor product of the singlets $[a,b]=|\\uparrow_a\\downarrow_b\\rangle-|\\downarrow_a\\uparrow_b\\rangle$ with $a<b$ in each pair. Sum these products with coefficient $+1$ for every partition.",
+      "id": "ordered-singlet-pairing-sum",
+      "lean_fragment": "abbrev HKNNPairing (m : ℕ) :=\n  {p : Equiv.Perm (Fin (2 * m)) // Function.Involutive p ∧ ∀ i, p i ≠ i}\n\nabbrev HKNNState (m : ℕ) := EuclideanSpace ℂ (HKNNConfiguration m)\n\n-- False is spin up and true is spin down.\ndef hknnSingletCoefficient : Bool → Bool → ℤ\n  | false, true => 1\n  | true, false => -1\n  | _, _ => 0\n\ndef hknnPairingTerm (m : ℕ) (σ : HKNNConfiguration m) (p : HKNNPairing m) : ℤ :=\n  ∏ i ∈ Finset.univ.filter (fun i => i < p.val i),\n    hknnSingletCoefficient (σ i) (σ (p.val i))\n\n-- Each pairing contributes with coefficient one in the sum of singlet products.\nnoncomputable def hknnCoefficient (m : ℕ) (σ : HKNNConfiguration m) : ℤ := by\n  classical\n  letI : Fintype (HKNNPairing m) := Fintype.ofFinite _\n  exact ∑ p : HKNNPairing m, hknnPairingTerm m σ p\n\nnoncomputable def hknnVector (m : ℕ) : HKNNState m :=\n  WithLp.toLp 2 (fun σ => (hknnCoefficient m σ : ℂ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $|\\sigma\\rangle$ for the unit basis vector of a spin configuration $\\sigma$, and let $T$ shift every spin one site forward cyclically. For $t\\in\\{0,\\dots,N-1\\}$ set\n$$B(\\sigma,t)=\\sum_{j=0}^{N-1}e^{2\\pi i t j/N}T^j|\\sigma\\rangle.$$",
+      "id": "translation-and-bloch-sum",
+      "lean_fragment": "def hknnShift (m : ℕ) (σ : HKNNConfiguration m) : HKNNConfiguration m := fun i =>\n  σ ⟨(i.val + (2 * m - 1)) % (2 * m), Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩\n\ndef hknnBlock (m : ℕ) : HKNNConfiguration m := fun i => decide (i.val < m)\n\nnoncomputable def hknnPhase (m : ℕ) (t j : Fin (2 * m)) : ℂ :=\n  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (t.val : ℂ) * (j.val : ℂ) /\n    ((2 * m : ℕ) : ℂ))\n\nnoncomputable def hknnBloch (m : ℕ) (σ : HKNNConfiguration m) (t : Fin (2 * m)) :\n    HKNNState m :=\n  ∑ j : Fin (2 * m), hknnPhase m t j •\n    EuclideanSpace.single (((hknnShift m)^[j.val]) σ) (1 : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nonzero Bloch sum its weight is\n$$W(\\sigma,t)=\\frac{|\\langle B(\\sigma,t),\\Psi_N\\rangle|^2}{\\|B(\\sigma,t)\\|^2\\|\\Psi_N\\|^2}.$$",
+      "id": "normalized-squared-overlap",
+      "lean_fragment": "noncomputable def hknnWeight (m : ℕ) (σ : HKNNConfiguration m) (t : Fin (2 * m)) : ℝ :=\n  ‖inner ℂ (hknnBloch m σ t) (hknnVector m)‖ ^ 2 /\n    (‖hknnBloch m σ t‖ ^ 2 * ‖hknnVector m‖ ^ 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $b$ be the configuration with down spins precisely at $0,\\dots,m-1$. Prove the strict form of the conjecture by showing that $B(b,m)\\ne 0$ and that every nonzero $B(\\sigma,t)$ satisfies $W(\\sigma,t)<W(b,m)$ unless $t=m$ and $\\sigma$ is a cyclic translate of $b$. The index $t=m$ represents the paper’s momentum $-\\pi$ modulo $2\\pi$.",
+      "id": "block-attainment-and-strict-comparison",
+      "lean_fragment": "def wishpool_target_prop : Prop := ∀ (m : ℕ) (hm : 1 ≤ m),\n  let middle : Fin (2 * m) := ⟨m, by omega⟩\n  hknnBloch m (hknnBlock m) middle ≠ 0 ∧\n  ∀ (σ : HKNNConfiguration m) (t : Fin (2 * m)), hknnBloch m σ t ≠ 0 →\n    ¬ ((∃ j : ℕ, σ = ((hknnShift m)^[j]) (hknnBlock m)) ∧ t.val = m) →\n    hknnWeight m σ t < hknnWeight m (hknnBlock m) middle",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$m$ is any positive integer. The ring is periodic. The competitors range over all spin configurations and all momentum indices with nonzero Bloch sum, including those with a shorter translation period. $\\Psi_N$ is the explicit singlet-product sum of Eq. (6).",
+      "id": "periodic-domain-and-competitors",
+      "lean_fragment": "  ∀ (σ : HKNNConfiguration m) (t : Fin (2 * m)), hknnBloch m σ t ≠ 0 →\n    ¬ ((∃ j : ℕ, σ = ((hknnShift m)^[j]) (hknnBlock m)) ∧ t.val = m) →",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0cfc23e0af7fe25f83639520ce2428e45ee8dd7b",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition spells out the Eq. (6) singlet sum and the orbit Fourier sums, then states the strict block maximum outside translations at the same momentum.",
+      "credit": "Li and Wu posed the conjecture in arXiv:2604.23149v1. The HKNN vector is credited to Hamada, Kane, Nakagawa and Natsume. TrureTuring supplied the cited strict formal result.",
+      "motivation": "Li and Wu observed the block as the largest HKNN Bloch component on six and eight sites and asked whether the maximum persists for every positive even size.",
+      "statement": "Let $N=2m$ with $m\\ge 1$ and label the sites of a spin-$1/2$ ring by $0,\\dots,N-1$. Let $\\Psi_N$ be the Hamada–Kane–Nakagawa–Natsume (HKNN) vector of Eq. (6). For every partition of the sites into pairs, form the tensor product of the singlets $[a,b]=|\\uparrow_a\\downarrow_b\\rangle-|\\downarrow_a\\uparrow_b\\rangle$ with $a<b$ in each pair. Sum these products with coefficient $+1$ for every partition.\n\nWrite $|\\sigma\\rangle$ for the unit basis vector of a spin configuration $\\sigma$, and let $T$ shift every spin one site forward cyclically. For $t\\in\\{0,\\dots,N-1\\}$ set\n$$B(\\sigma,t)=\\sum_{j=0}^{N-1}e^{2\\pi i t j/N}T^j|\\sigma\\rangle.$$\nFor a nonzero Bloch sum its weight is\n$$W(\\sigma,t)=\\frac{|\\langle B(\\sigma,t),\\Psi_N\\rangle|^2}{\\|B(\\sigma,t)\\|^2\\|\\Psi_N\\|^2}.$$\n\nLet $b$ be the configuration with down spins precisely at $0,\\dots,m-1$. Prove the strict form of the conjecture by showing that $B(b,m)\\ne 0$ and that every nonzero $B(\\sigma,t)$ satisfies $W(\\sigma,t)<W(b,m)$ unless $t=m$ and $\\sigma$ is a cyclic translate of $b$. The index $t=m$ represents the paper’s momentum $-\\pi$ modulo $2\\pi$.",
+      "title": "Li–Wu conjecture on the largest Bloch weight in the Hamada–Kane–Nakagawa–Natsume state"
+    },
+    "zh": {
+      "contribution": "冻结命题明确给出式 (6) 的单态配对和及 Bloch 平移和，断言块态在同一动量的平移代表之外严格胜过所有适用的竞争者。",
+      "credit": "Li 与 Wu 在 arXiv:2604.23149v1 提出猜想。HKNN 向量归功于 Hamada、Kane、Nakagawa 和 Natsume。所引严格形式化结果来自 TrureTuring。",
+      "motivation": "Li 与 Wu 在六格点和八格点环上发现，连续向下自旋块对应的 Bloch 分量权重最大，并提出任意正偶数环长都如此的猜想。",
+      "statement": "设 $N=2m$，其中 $m\\ge 1$，自旋为 $1/2$ 的环上各格点编号为 $0,\\dots,N-1$。令 $\\Psi_N$ 为式 (6) 中的 Hamada–Kane–Nakagawa–Natsume（HKNN）向量。对格点的每一种两两配对，取各对的单态 $[a,b]=|\\uparrow_a\\downarrow_b\\rangle-|\\downarrow_a\\uparrow_b\\rangle$ 的张量积，每对都按 $a<b$ 定向。将这些乘积按每种配对系数 $+1$ 相加。\n\n用 $|\\sigma\\rangle$ 表示自旋构型 $\\sigma$ 对应的单位基向量，令 $T$ 将所有自旋沿环向前平移一格。对 $t\\in\\{0,\\dots,N-1\\}$，定义\n$$B(\\sigma,t)=\\sum_{j=0}^{N-1}e^{2\\pi i t j/N}T^j|\\sigma\\rangle.$$\n非零 Bloch 和的权重为\n$$W(\\sigma,t)=\\frac{|\\langle B(\\sigma,t),\\Psi_N\\rangle|^2}{\\|B(\\sigma,t)\\|^2\\|\\Psi_N\\|^2}.$$\n\n令 $b$ 为恰在格点 $0,\\dots,m-1$ 处自旋向下的构型。证明 $B(b,m)\\ne 0$，并证明对任一非零 $B(\\sigma,t)$，除非 $t=m$ 且 $\\sigma$ 是 $b$ 的循环平移，否则 $W(\\sigma,t)<W(b,m)$。指标 $t=m$ 对应于原文的动量 $-\\pi$（模 $2\\pi$）。",
+      "title": "Li–Wu 关于 Hamada–Kane–Nakagawa–Natsume 态最大 Bloch 权重的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-062229-82EE-LiWuHKNNBlockBlochLargestWeight",
+  "review_scope": {
+    "boundary_cases": "The positive size includes m = 1 and ensures m < 2m. Short translation periods are allowed, and the nonzero premise excludes the zero sums at incompatible momenta.",
+    "correspondence": {
+      "conclusion": "The block has a nonzero Bloch sum at the middle momentum. Every distinct eligible ray has strictly smaller weight, and translated representatives of the block at that momentum have the same weight.",
+      "correspondence": "Site i in Lean is site i + 1 in the paper. A nonzero full-ring Fourier sum represents the same ray as the compatible orbit-length sum. Normalization and overall phases cancel in the squared weight.",
+      "definitions": "Eq. (6) uses each unordered pair partition once with each singlet in increasing site order. The Bloch ray uses forward translation and the positive Fourier phase of Eqs. (7)–(8).",
+      "hypotheses": "The target considers every positive even ring and all configurations and discrete momenta. Each rival must have a nonzero Bloch sum and lie outside the specified exception for strict comparison.",
+      "reviewer": "site-review-3vX6tQhAj-u5d-SQxULr3Joc7nThQtJPp_6r67FOYnA",
+      "scope": "The source maximum is contained in the strict result at the fixed TrureTuring revision. The formal target concerns weights of the explicit Eq. (6) vector and its Bloch components.",
+      "source_statement": "Section IV.C, PDF p. 12, immediately after Eq. (47), conjectures that the consecutive half-ring of down spins at momentum −π has the largest HKNN Bloch weight at arbitrary even N."
+    },
+    "dependencies": "The frozen Target imports Mathlib. The proposed proof imports the fixed TrureTuring module and transports its claim using coefficient, vector, Bloch, and weight equalities. The proof wrapper awaits topic CI.",
+    "domains": "The site set and momentum indices are Fin (2 * m), configurations are Boolean words, pairings are fixed-point-free involutions, and the state space is a finite complex Euclidean space.",
+    "nonvacuity": "The block sum at t = m is required to be nonzero and the fixed result establishes it. The HKNN vector has a nonzero block coefficient, ensuring that the requested weights have nonzero denominators.",
+    "preparer": "site-publication-0cfc23e0af7fe25f83639520ce2428e45ee8dd7b",
+    "reviewer": "site-review-3vX6tQhAj-u5d-SQxULr3Joc7nThQtJPp_6r67FOYnA",
+    "source_sha256": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7",
+    "target_digest": "f0590bad83cd47ab74e17ab2b8bab025bad5e0fd1cbb7f36ae4a44762215d640"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Zimeng Li",
+      "Ning Wu"
+    ],
+    "locator": "Section IV.C, p. 12, right column, the final paragraph immediately after Eq. (47), beginning “Thus, we conjecture that this property holds for arbitrary even number N”.",
+    "path": "README.md",
+    "prior_credit": "Li and Wu posed the conjecture for arbitrary even size and exhibited the N = 6 and N = 8 cases. The TrureTuring result at the cited revision proves strict maximality of the normalized overlap for the explicit Eq. (6) vector, up to translations of the same block in its momentum sector.",
+    "revision": "0cfc23e0af7fe25f83639520ce2428e45ee8dd7b",
+    "sha256": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7"
+  },
+  "source_digest": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7",
+  "sources": {
+    "README.md": {
+      "sha256": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nabbrev HKNNConfiguration (m : ℕ) := Fin (2 * m) → Bool\n\nabbrev HKNNPairing (m : ℕ) :=\n  {p : Equiv.Perm (Fin (2 * m)) // Function.Involutive p ∧ ∀ i, p i ≠ i}\n\nabbrev HKNNState (m : ℕ) := EuclideanSpace ℂ (HKNNConfiguration m)\n\n-- False is spin up and true is spin down.\ndef hknnSingletCoefficient : Bool → Bool → ℤ\n  | false, true => 1\n  | true, false => -1\n  | _, _ => 0\n\ndef hknnPairingTerm (m : ℕ) (σ : HKNNConfiguration m) (p : HKNNPairing m) : ℤ :=\n  ∏ i ∈ Finset.univ.filter (fun i => i < p.val i),\n    hknnSingletCoefficient (σ i) (σ (p.val i))\n\n-- Each pairing contributes with coefficient one in the sum of singlet products.\nnoncomputable def hknnCoefficient (m : ℕ) (σ : HKNNConfiguration m) : ℤ := by\n  classical\n  letI : Fintype (HKNNPairing m) := Fintype.ofFinite _\n  exact ∑ p : HKNNPairing m, hknnPairingTerm m σ p\n\nnoncomputable def hknnVector (m : ℕ) : HKNNState m :=\n  WithLp.toLp 2 (fun σ => (hknnCoefficient m σ : ℂ))\n\ndef hknnShift (m : ℕ) (σ : HKNNConfiguration m) : HKNNConfiguration m := fun i =>\n  σ ⟨(i.val + (2 * m - 1)) % (2 * m), Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩\n\ndef hknnBlock (m : ℕ) : HKNNConfiguration m := fun i => decide (i.val < m)\n\nnoncomputable def hknnPhase (m : ℕ) (t j : Fin (2 * m)) : ℂ :=\n  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (t.val : ℂ) * (j.val : ℂ) /\n    ((2 * m : ℕ) : ℂ))\n\nnoncomputable def hknnBloch (m : ℕ) (σ : HKNNConfiguration m) (t : Fin (2 * m)) :\n    HKNNState m :=\n  ∑ j : Fin (2 * m), hknnPhase m t j •\n    EuclideanSpace.single (((hknnShift m)^[j.val]) σ) (1 : ℂ)\n\nnoncomputable def hknnWeight (m : ℕ) (σ : HKNNConfiguration m) (t : Fin (2 * m)) : ℝ :=\n  ‖inner ℂ (hknnBloch m σ t) (hknnVector m)‖ ^ 2 /\n    (‖hknnBloch m σ t‖ ^ 2 * ‖hknnVector m‖ ^ 2)\n\ndef wishpool_target_prop : Prop := ∀ (m : ℕ) (hm : 1 ≤ m),\n  let middle : Fin (2 * m) := ⟨m, by omega⟩\n  hknnBloch m (hknnBlock m) middle ≠ 0 ∧\n  ∀ (σ : HKNNConfiguration m) (t : Fin (2 * m)), hknnBloch m σ t ≠ 0 →\n    ¬ ((∃ j : ℕ, σ = ((hknnShift m)^[j]) (hknnBlock m)) ∧ t.val = m) →\n    hknnWeight m σ t < hknnWeight m (hknnBlock m) middle\n",
+    "state": "preparing",
+    "target_digest": "f0590bad83cd47ab74e17ab2b8bab025bad5e0fd1cbb7f36ae4a44762215d640"
+  },
+  "target_id": "proposition"
+}
