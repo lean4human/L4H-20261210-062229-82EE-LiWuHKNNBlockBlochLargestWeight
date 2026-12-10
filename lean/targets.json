@@ -24,6 +24,30 @@
           "value": "该猜想将六格点、八格点 HKNN 态的结果推广到任意正偶数格点。它在动量空间中确定了一个特定分量，其中 $N/2$ 个向下自旋占据连续格点。"
         }
       },
+      "review": {
+        "boundary_cases": "The positive size includes m = 1 and ensures m < 2m. Short translation periods are allowed, and the nonzero premise excludes the zero sums at incompatible momenta.",
+        "correspondence": {
+          "conclusion": "The block has a nonzero Bloch sum at the middle momentum. Every distinct eligible ray has strictly smaller weight, and translated representatives of the block at that momentum have the same weight.",
+          "correspondence": "Site i in Lean is site i + 1 in the paper. A nonzero full-ring Fourier sum represents the same ray as the compatible orbit-length sum. Normalization and overall phases cancel in the squared weight.",
+          "definitions": "Eq. (6) uses each unordered pair partition once with each singlet in increasing site order. The Bloch ray uses forward translation and the positive Fourier phase of Eqs. (7)–(8).",
+          "hypotheses": "The target considers every positive even ring and all configurations and discrete momenta. Each rival must have a nonzero Bloch sum and lie outside the specified exception for strict comparison.",
+          "reviewer": "site-review-3vX6tQhAj-u5d-SQxULr3Joc7nThQtJPp_6r67FOYnA",
+          "scope": "The source maximum is contained in the strict result at the fixed TrureTuring revision. The formal target concerns weights of the explicit Eq. (6) vector and its Bloch components.",
+          "source_statement": "Section IV.C, PDF p. 12, immediately after Eq. (47), conjectures that the consecutive half-ring of down spins at momentum −π has the largest HKNN Bloch weight at arbitrary even N."
+        },
+        "dependencies": "The frozen Target imports Mathlib. The proposed proof imports the fixed TrureTuring module and transports its claim using coefficient, vector, Bloch, and weight equalities. The proof wrapper awaits topic CI.",
+        "domains": "The site set and momentum indices are Fin (2 * m), configurations are Boolean words, pairings are fixed-point-free involutions, and the state space is a finite complex Euclidean space.",
+        "evidence": {
+          "audit_sha256": "777011ba82ac539c502a56261fce990264fe7cce300f1d7783f1b555b9b6b4f8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a25f7489d424fda75dbd11ef3230c35a2dc730422f6ee8731be0f4c3d0080a42"
+        },
+        "nonvacuity": "The block sum at t = m is required to be nonzero and the fixed result establishes it. The HKNN vector has a nonzero block coefficient, ensuring that the requested weights have nonzero denominators.",
+        "preparer": "site-publication-0cfc23e0af7fe25f83639520ce2428e45ee8dd7b",
+        "reviewer": "site-review-3vX6tQhAj-u5d-SQxULr3Joc7nThQtJPp_6r67FOYnA",
+        "source_sha256": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7",
+        "target_digest": "f0590bad83cd47ab74e17ab2b8bab025bad5e0fd1cbb7f36ae4a44762215d640"
+      },
       "source": {
         "authors": [
           "Zimeng Li",
@@ -35,7 +59,7 @@
         "revision": "0cfc23e0af7fe25f83639520ce2428e45ee8dd7b",
         "sha256": "127fbb781d155df9515de983a0e6f528fed1b00b39d309295c0d66308ee468d7"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "f0590bad83cd47ab74e17ab2b8bab025bad5e0fd1cbb7f36ae4a44762215d640"
     }
   }
